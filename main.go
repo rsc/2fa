@@ -258,6 +258,20 @@ func (c *Keychain) add(name string) {
 	}
 	f.Chmod(0600)
 
+	info, err := f.Stat()
+	if err != nil {
+		log.Fatalf("checking keychain: %v", err)
+	}
+	if info.Size() > 0 {
+		var last [1]byte
+		if _, err := f.ReadAt(last[:], info.Size()-1); err != nil {
+			log.Fatalf("reading end of keychain: %v", err)
+		}
+		if last[0] != '\n' {
+			line = "\n" + line
+		}
+	}
+
 	if _, err := f.Write([]byte(line)); err != nil {
 		log.Fatalf("adding key: %v", err)
 	}
